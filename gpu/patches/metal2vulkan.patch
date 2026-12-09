@@ -529,3 +529,23 @@ index ee6298998521e63469bd69ebe125d6f79957b6fc..db3fbc6d6d93a6175ab1fd710d38a4bc
          return Err(over(written.len() as u64));
      }
      Ok(())
+diff --git a/crates/metal2vulkan/src/lower/fragment/color.rs b/crates/metal2vulkan/src/lower/fragment/color.rs
+--- a/crates/metal2vulkan/src/lower/fragment/color.rs
++++ b/crates/metal2vulkan/src/lower/fragment/color.rs
+@@ -281,7 +281,15 @@ fn extended_unorm_read(
+         }));
+     }
+     let planes = crate::metal::format::second_plane(e.pixel_format).is_some();
+-    let plane = planes && form.lanes == 4 && reads_alpha_lane(cx, b.param);
++    // Without the attachment feedback loop the alpha plane cannot be read, so alpha reads as one
++    // from the color plane, which matches an opaque display buffer
++    let looped_on = cx
++        .profile
++        .fields()
++        .enabled
++        .features
++        .contains(&VkFeature::AttachmentFeedbackLoopLayout);
++    let plane = planes && form.lanes == 4 && looped_on && reads_alpha_lane(cx, b.param);
+     if plane && cx.inputs.arrayed_fetches.contains(&color) {
+         let refused = Unsupported::format_use(FormatCause::TwoPlaneAlphaRead);
+         return Err(refused.at_attachment(Attachment::Color(color)).into());
