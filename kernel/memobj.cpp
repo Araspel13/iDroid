@@ -565,7 +565,7 @@ int vm_copy(uint64_t src, uint64_t size, uint64_t dst) {
   if (!size) return 0;
   if (!vm::range_in_guest(src, size) || !vm::range_in_guest(dst, size)) return 1;
 
-  /  // Small, unaligned, overlapping, and shared or split destinations keep their mappings.
+  /// Small, unaligned, overlapping, and shared or split destinations keep their mappings.
   if (size < kCowMinSize || (src & (vm::kPage - 1)) || (dst & (vm::kPage - 1)) ||
       (size & (vm::kPage - 1)) || (src < dst + size && dst < src + size) ||
       !private_destination(dst, size)) {
